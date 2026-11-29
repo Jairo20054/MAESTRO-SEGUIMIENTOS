@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 const namespace = "maestro.daily.v1";
-const system = z.enum(["maestro","biblia","caracter","carrera","metas","neuro","bienestar"]);
+const system = z.enum(["maestro","biblia","caracter","carrera","metas","neuro","bienestar","5s","aquiles","espanol","ingles","portugues","matematicas","nido","finanzas"]);
 const record = z.object({
   module: system, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), checks: z.array(z.string().max(300)).max(100),
   notes: z.string().max(20000), minutes: z.number().min(0).max(1440), updatedAt: z.string().max(64),
