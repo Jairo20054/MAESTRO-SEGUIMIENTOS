@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const links = [
+  ["/seguimientos/index.html", "✳", "Mi seguimiento diario"],
   ["/", "◈", "Inicio"],
   ["/maestro", "◎", "Centro Maestro"],
   ["/micro-metas", "◇", "Micro Metas"],
