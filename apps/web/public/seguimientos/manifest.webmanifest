@@ -1,0 +1,19 @@
+{
+  "name": "Maestro · Mi crecimiento diario",
+  "short_name": "Maestro",
+  "id": "/seguimientos/",
+  "start_url": "/seguimientos/index.html",
+  "scope": "/seguimientos/",
+  "display": "standalone",
+  "background_color": "#f3f5ef",
+  "theme_color": "#173e36",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
