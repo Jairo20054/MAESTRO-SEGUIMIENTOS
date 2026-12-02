@@ -3,16 +3,16 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { requireUser } from "@/lib/auth";
 import { getGoals, getSessions } from "@/lib/repositories/maestro";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 
 export const metadata = { title: "Centro Maestro" };
 
 export default async function MaestroPage() {
   const user = await requireUser();
-  const supabase = await createClient();
+  const neon = await createClient();
   const [goals, sessions] = await Promise.all([
-    getGoals(supabase, user.id, "maestro"),
-    getSessions(supabase, user.id, "maestro"),
+    getGoals(neon, user.id, "maestro"),
+    getSessions(neon, user.id, "maestro"),
   ]);
   const minutes = Math.round(
     sessions.reduce((sum, session) => sum + (session.duration_seconds ?? 0), 0) / 60,

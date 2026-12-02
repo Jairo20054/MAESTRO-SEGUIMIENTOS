@@ -8,7 +8,7 @@ import styles from "@/components/maestro-os.module.css";
 const spaces = [
   ["Mi segundo cerebro", "▤", "/workspace", "Espacios propios, páginas, favoritos y bandeja de entrada"],
   ["Enfoque", "◷", "/enfoque", "Temporizador y sesiones"],
-  ["Personal", "◎", "/maestro", "Metas, sesiones y dirección"],
+  ["Personal", "◎", "/maestro-nube", "Metas, sesiones y dirección"],
   ["Desarrollo personal", "◇", "/caracter", "Hábitos y carácter"],
   ["Académico", "▤", "/carrera", "Plan de estudio"],
   ["Proyectos", "▦", "/micro-metas", "Acciones y micro metas"],

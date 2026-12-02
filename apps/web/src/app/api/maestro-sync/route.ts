@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
+import { createClient } from "@/lib/neon/server";
 
 export const dynamic = "force-dynamic";
 const namespace = "maestro.daily.v1";
@@ -15,18 +16,18 @@ const goal = z.object({module:system,id:z.string().max(150),title:z.string().max
 const backup = z.object({format:z.literal("maestro-superapp"),version:z.literal(1),scope:z.literal("all"),exportedAt:z.string(),data:z.object({version:z.literal(1),records:z.array(record).max(12000),goals:z.array(goal).max(3000),custom:z.record(z.string(),z.array(z.string().max(200)).max(30)),theme:z.enum(["light","dark"]),archives:z.array(z.object({name:z.string(),raw:z.string()}).passthrough())}).passthrough(),storage:z.record(z.string(),z.string())});
 const payload = z.object({revision:z.number().int().nonnegative(),backup});
 function reply(body:unknown,status=200){return NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});}
-async function session(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();return {supabase,user:user&&!user.is_anonymous?user:null};}
+async function session(){const user=await getCurrentUser();return {neon:user?await createClient():null,user};}
 export async function GET(){
-  const {supabase,user}=await session();
-  if(!user)return reply({error:"account_required"},401);
-  const {data,error}=await supabase.from("user_settings").select("value,revision").eq("user_id",user.id).eq("namespace",namespace).maybeSingle();
+  const {neon,user}=await session();
+  if(!user||!neon)return reply({error:"account_required"},401);
+  const {data,error}=await neon.from("user_settings").select("value,revision").eq("user_id",user.id).eq("namespace",namespace).maybeSingle();
   if(error)return reply({error:"read_failed"},500);
   return reply({backup:data?.value??null,revision:data?.revision??0});
 }
 export async function PUT(request:Request){
   if(request.headers.get("origin")!==new URL(request.url).origin)return reply({error:"invalid_origin"},403);
-  const {supabase,user}=await session();
-  if(!user)return reply({error:"account_required"},401);
+  const {neon,user}=await session();
+  if(!user||!neon)return reply({error:"account_required"},401);
   const raw=await request.text();
   if(new TextEncoder().encode(raw).byteLength>3000000)return reply({error:"too_large"},413);
   let input:unknown;
@@ -37,10 +38,10 @@ export async function PUT(request:Request){
   // JSON round-trip ensures the validated portable snapshot fits the generated Json type.
   const json=JSON.parse(JSON.stringify(value));
   if(revision===0){
-    const {error}=await supabase.from("user_settings").insert({user_id:user.id,namespace,value:json,revision:1});
+    const {error}=await neon.from("user_settings").insert({user_id:user.id,namespace,value:json,revision:1});
     if(error)return reply({error:error.code==="23505"?"conflict":"write_failed"},error.code==="23505"?409:500);
   }else{
-    const {data,error}=await supabase.from("user_settings").update({value:json,revision:revision+1}).eq("user_id",user.id).eq("namespace",namespace).eq("revision",revision).select("revision").maybeSingle();
+    const {data,error}=await neon.from("user_settings").update({value:json,revision:revision+1}).eq("user_id",user.id).eq("namespace",namespace).eq("revision",revision).select("revision").maybeSingle();
     if(error)return reply({error:"write_failed"},500);
     if(!data)return reply({error:"conflict"},409);
   }
