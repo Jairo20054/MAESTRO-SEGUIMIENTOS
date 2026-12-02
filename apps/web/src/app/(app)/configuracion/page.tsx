@@ -1,7 +1,8 @@
+import { NeonSignOut } from "@/components/neon-signout";
 import { updateProfile } from "@/app/actions";
 import { PageHeader } from "@/components/page-header";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 
 export const metadata = { title: "Configuración" };
 
@@ -42,7 +43,7 @@ export default async function SettingsPage() {
             Tipo de acceso
             <input
               value={
-                user.is_anonymous ? "Automático · sin cuenta" : (user.email ?? "Cuenta Maestro")
+                user.email ?? "Cuenta Maestro"
               }
               disabled
               aria-label="Tipo de acceso"
@@ -66,11 +67,11 @@ export default async function SettingsPage() {
       <section className="panel danger-zone">
         <div>
           <p className="eyebrow">Importante</p>
-          <h2>Conserva este navegador</h2>
+          <h2>Protege tu cuenta</h2>
           <p>
-            En el acceso automático, borrar las cookies o usar otro dispositivo crea un espacio
-            nuevo. Exporta un respaldo antes de limpiar los datos del navegador.
+            Tu cuenta Neon sincroniza tus datos entre dispositivos. Conserva respaldos privados de tus registros.
           </p>
+          <NeonSignOut />
         </div>
       </section>
     </div>
