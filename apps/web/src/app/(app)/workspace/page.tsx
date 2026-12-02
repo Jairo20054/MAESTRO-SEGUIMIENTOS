@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 import { createSpace,createPage,savePage,captureInbox,organizeInbox } from "@/app/workspace-actions";
 import { templateLabels } from "@/lib/workspace-templates";
 import styles from "@/components/maestro-os.module.css";

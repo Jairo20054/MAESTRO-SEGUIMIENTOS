@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 
 export const dynamic = "force-dynamic";
 type Batch = {data: unknown[] | null; error: unknown};

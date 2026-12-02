@@ -1,7 +1,7 @@
 "use server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 import { revalidatePath } from "next/cache";
 const entry=z.object({
  operation_id:z.uuid(),system_key:z.enum(["maestro","micro_goals","character","bible","finance","learning","nido"]),

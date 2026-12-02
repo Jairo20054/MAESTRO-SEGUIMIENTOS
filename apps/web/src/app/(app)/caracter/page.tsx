@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { requireUser } from "@/lib/auth";
 import { getCharacterData } from "@/lib/repositories/maestro";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 
 export const metadata = { title: "Proyecto Carácter" };
 

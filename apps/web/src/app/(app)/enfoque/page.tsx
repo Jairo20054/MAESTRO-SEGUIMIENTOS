@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 import { getSessions } from "@/lib/repositories/maestro";
 import { FocusTimer } from "@/components/focus-timer";
 import styles from "@/components/maestro-os.module.css";

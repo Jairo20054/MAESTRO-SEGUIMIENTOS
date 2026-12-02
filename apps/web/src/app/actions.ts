@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 
 const systemSchema = z.enum([
   "maestro",
@@ -60,8 +60,8 @@ export async function createGoal(formData: FormData) {
       metricName: optional(formData, "metricName"),
       targetValue: optional(formData, "targetValue"),
     });
-  const supabase = await createClient();
-  const { error } = await supabase.from("goals").insert({
+  const neon = await createClient();
+  const { error } = await neon.from("goals").insert({
     user_id: user.id,
     title: parsed.title,
     description: parsed.description,
@@ -85,8 +85,8 @@ export async function setGoalStatus(formData: FormData) {
     .enum(["active", "paused", "completed", "cancelled"])
     .parse(field(formData, "status"));
   const systemKey = systemSchema.parse(field(formData, "systemKey"));
-  const supabase = await createClient();
-  const { error } = await supabase
+  const neon = await createClient();
+  const { error } = await neon
     .from("goals")
     .update({ status, completed_at: status === "completed" ? new Date().toISOString() : null })
     .eq("id", id)
@@ -100,8 +100,8 @@ export async function deleteGoal(formData: FormData) {
   const user = await requireUser();
   const id = idSchema.parse(field(formData, "id"));
   const systemKey = systemSchema.parse(field(formData, "systemKey"));
-  const supabase = await createClient();
-  const { error } = await supabase.from("goals").delete().eq("id", id).eq("user_id", user.id);
+  const neon = await createClient();
+  const { error } = await neon.from("goals").delete().eq("id", id).eq("user_id", user.id);
   if (error) throw new Error("No se pudo eliminar la meta.");
   revalidatePath(pathFor(systemKey));
   revalidatePath("/");
@@ -111,8 +111,8 @@ export async function createGoalStep(formData: FormData) {
   const user = await requireUser();
   const goalId = idSchema.parse(field(formData, "goalId"));
   const title = text(200).parse(field(formData, "title"));
-  const supabase = await createClient();
-  const { error } = await supabase.from("goal_steps").insert({
+  const neon = await createClient();
+  const { error } = await neon.from("goal_steps").insert({
     user_id: user.id,
     goal_id: goalId,
     title,
@@ -126,8 +126,8 @@ export async function toggleGoalStep(formData: FormData) {
   const user = await requireUser();
   const id = idSchema.parse(field(formData, "id"));
   const completed = field(formData, "completed") === "true";
-  const supabase = await createClient();
-  const { error } = await supabase
+  const neon = await createClient();
+  const { error } = await neon
     .from("goal_steps")
     .update({
       status: completed ? "pending" : "completed",
@@ -155,8 +155,8 @@ export async function createSession(formData: FormData) {
     });
   const endedAt = new Date();
   const startedAt = new Date(endedAt.getTime() - parsed.minutes * 60_000);
-  const supabase = await createClient();
-  const { error } = await supabase.from("focus_sessions").insert({
+  const neon = await createClient();
+  const { error } = await neon.from("focus_sessions").insert({
     user_id: user.id,
     system_key: parsed.systemKey,
     session_type: "focus",
@@ -203,8 +203,8 @@ export async function createJournal(formData: FormData) {
   ]
     .map((key) => [key, optional(formData, key)] as const)
     .filter(([, value]) => value !== null);
-  const supabase = await createClient();
-  const { error } = await supabase.from("journal_entries").insert({
+  const neon = await createClient();
+  const { error } = await neon.from("journal_entries").insert({
     user_id: user.id,
     system_key: parsed.systemKey,
     entry_type: parsed.entryType,
@@ -223,8 +223,8 @@ export async function deleteJournal(formData: FormData) {
   const user = await requireUser();
   const id = idSchema.parse(field(formData, "id"));
   const systemKey = systemSchema.parse(field(formData, "systemKey"));
-  const supabase = await createClient();
-  const { error } = await supabase
+  const neon = await createClient();
+  const { error } = await neon
     .from("journal_entries")
     .delete()
     .eq("id", id)
@@ -237,8 +237,8 @@ export async function deleteJournal(formData: FormData) {
 export async function createHabit(formData: FormData) {
   const user = await requireUser();
   const title = text(160).parse(field(formData, "title"));
-  const supabase = await createClient();
-  const { error } = await supabase
+  const neon = await createClient();
+  const { error } = await neon
     .from("habits")
     .insert({ user_id: user.id, system_key: "character", title });
   if (error) throw new Error("No se pudo crear el hábito.");
@@ -250,9 +250,9 @@ export async function toggleHabit(formData: FormData) {
   const habitId = idSchema.parse(field(formData, "habitId"));
   const occurredOn = z.iso.date().parse(field(formData, "occurredOn"));
   const completed = field(formData, "completed") === "true";
-  const supabase = await createClient();
+  const neon = await createClient();
   if (completed) {
-    const { error } = await supabase
+    const { error } = await neon
       .from("habit_logs")
       .delete()
       .eq("user_id", user.id)
@@ -260,7 +260,7 @@ export async function toggleHabit(formData: FormData) {
       .eq("occurred_on", occurredOn);
     if (error) throw new Error("No se pudo actualizar el hábito.");
   } else {
-    const { error } = await supabase.from("habit_logs").upsert(
+    const { error } = await neon.from("habit_logs").upsert(
       {
         user_id: user.id,
         habit_id: habitId,
@@ -282,8 +282,8 @@ export async function updateProfile(formData: FormData) {
     displayName: field(formData, "displayName"),
     timezone: field(formData, "timezone"),
   });
-  const supabase = await createClient();
-  const { error } = await supabase
+  const neon = await createClient();
+  const { error } = await neon
     .from("profiles")
     .upsert({ id: user.id, display_name: parsed.displayName, timezone: parsed.timezone });
   if (error) throw new Error("No se pudo actualizar el perfil.");

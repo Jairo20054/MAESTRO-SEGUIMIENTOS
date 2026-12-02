@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 export async function recordFocus(input:unknown){
   const user=await requireUser();
   const p=z.object({operationId:z.uuid(),seconds:z.number().int().min(1).max(86400),title:z.string().trim().min(1).max(160),systemKey:z.enum(["maestro","character","micro_goals","learning","bible","finance","nido"])}).parse(input);

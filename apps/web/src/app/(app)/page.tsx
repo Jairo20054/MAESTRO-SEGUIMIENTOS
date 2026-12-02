@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { getDashboardData } from "@/lib/repositories/maestro";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/neon/server";
 import { createGoal, createJournal, createHabit, setGoalStatus, toggleHabit } from "@/app/actions";
 import styles from "@/components/maestro-os.module.css";
 
