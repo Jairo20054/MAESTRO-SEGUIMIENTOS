@@ -11,6 +11,7 @@ export default function BackupPage() {
         title="Respaldo y migración"
         description="Detecta datos históricos sin borrarlos y conserva una copia antes de transformar cualquier registro."
       />
+      <section className="panel section-block"><h2>Respaldo de tu cuenta</h2><p>Exporta las tablas de tu cuenta en un archivo JSON versionado. Guarda el archivo en un lugar privado; contiene información personal. No incluye credenciales ni archivos adjuntos.</p><a className="primary-button" href="/api/backup" download>Descargar respaldo JSON</a></section>
       <LegacyMigration />
       <section className="panel section-block">
         <p className="eyebrow">Fuente de verdad</p>
