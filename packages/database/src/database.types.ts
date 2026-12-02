@@ -663,7 +663,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      maestro_ensure_owner: { Args: Record<never, never>; Returns: string };
     };
     Enums: {
       [_ in never]: never;

@@ -2,10 +2,10 @@ export type { Database, Json, Tables, TablesInsert, TablesUpdate } from "./datab
 
 export interface DatabaseHealth {
   configured: boolean;
-  provider: "supabase";
+  provider: "neon";
 }
 
 export const databaseHealth: DatabaseHealth = {
   configured: true,
-  provider: "supabase",
+  provider: "neon",
 };

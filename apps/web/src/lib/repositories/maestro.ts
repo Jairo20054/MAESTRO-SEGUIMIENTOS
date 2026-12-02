@@ -1,9 +1,8 @@
 import "server-only";
 
-import type { Database } from "@maestro/database";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { createClient } from "@/lib/neon/server";
 
-type Client = SupabaseClient<Database>;
+type Client = Awaited<ReturnType<typeof createClient>>;
 
 export async function getDashboardData(client: Client, userId: string) {
   const weekStart = new Date();
