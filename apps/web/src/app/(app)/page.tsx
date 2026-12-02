@@ -6,6 +6,8 @@ import { createGoal, createJournal, createHabit, setGoalStatus, toggleHabit } fr
 import styles from "@/components/maestro-os.module.css";
 
 const spaces = [
+  ["Mi segundo cerebro", "▤", "/workspace", "Espacios propios, páginas, favoritos y bandeja de entrada"],
+  ["Enfoque", "◷", "/enfoque", "Temporizador y sesiones"],
   ["Personal", "◎", "/maestro", "Metas, sesiones y dirección"],
   ["Desarrollo personal", "◇", "/caracter", "Hábitos y carácter"],
   ["Académico", "▤", "/carrera", "Plan de estudio"],
@@ -56,7 +58,7 @@ export default async function DashboardPage({searchParams}:{searchParams:Promise
       {search? <Section title="Resultados">{goals.filter(g=>g.title.toLocaleLowerCase("es").includes(search)).map(g=><div className={styles.item} key={g.id}><div><strong>{g.title}</strong><small>{systemName(g.system_key)} · {g.status}</small></div></div>)}{data.habits.filter(h=>h.title.toLocaleLowerCase("es").includes(search)).map(habitRow)}{data.journals.filter(j=>(j.title??j.entry_type).toLocaleLowerCase("es").includes(search)).map(j=><div className={styles.item} key={j.id}><div><strong>{j.title??j.entry_type}</strong><small>{j.occurred_on}</small></div></div>)}<p className={styles.muted}>Búsqueda en metas, hábitos activos y los ocho registros recientes.</p></Section>:null}
       <div className={styles.list}>{spaces.map(([name,icon,href,description])=><Link className={styles.item} key={href} href={href}><span className={styles.icon} aria-hidden="true">{icon}</span><div><strong>{name}</strong><small>{description}</small></div><span aria-hidden="true">›</span></Link>)}</div>
     </>:view==="crear"?<>
-      <p className={styles.muted}>CAPTURA RÁPIDA</p><h1>Crear</h1><p className={styles.muted}>Guarda directamente en tu cuenta.</p>
+      <p className={styles.muted}>CAPTURA RÁPIDA</p><h1>Crear</h1><p className={styles.muted}>Guarda directamente en tu cuenta.</p><Link className={styles.button} href="/workspace">+ Página, espacio o captura</Link>
       <details open><summary>Nueva meta o acción</summary><form className={styles.form} action={createGoal}><label>Título<input name="title" required maxLength={200}/></label><SystemSelect/><label>Fecha límite<input type="date" name="dueOn"/></label><label>Descripción<textarea name="description" maxLength={2000}/></label><input type="hidden" name="priority" value="3"/><button className={styles.primary}>Guardar meta</button></form></details>
       <details><summary>Nueva nota, idea o reflexión</summary><form className={styles.form} action={createJournal}><SystemSelect/><label>Tipo<select name="entryType"><option value="note">Nota</option><option value="idea">Idea</option><option value="reflection">Reflexión</option></select></label><label>Título<input name="title" maxLength={200}/></label><label>Contenido<textarea name="content" required maxLength={10000} rows={6}/></label><input type="hidden" name="occurredOn" value={today}/><button className={styles.primary}>Guardar registro</button></form></details>
       <details><summary>Nuevo hábito</summary><form className={styles.form} action={createHabit}><label>Nombre<input name="title" required maxLength={160}/></label><p className={styles.muted}>Se guarda en Desarrollo personal.</p><button className={styles.primary}>Crear hábito</button></form></details>
@@ -73,10 +75,11 @@ export default async function DashboardPage({searchParams}:{searchParams:Promise
       <p className={styles.muted}>{dateLabel}</p><h1>Hoy</h1>
       <div className={styles.heading}><p className={styles.muted}>{habitsDone} de {data.habits.length} hábitos activos completados hoy</p><Link href="/?vista=progreso">Progreso →</Link></div>
       <progress className={styles.progress} aria-label="Hábitos completados hoy" value={habitsDone} max={data.habits.length||1}/>
+      <div className={styles.heading}><Link className={styles.button} href="/workspace">Captura rápida</Link><Link className={styles.button} href="/enfoque">Iniciar enfoque</Link></div>
       <Section title="Próximas tres metas" href="/?vista=agenda">{active.length?active.slice(0,3).map(goalRow):<Empty>No tienes metas activas. Crea una cuando estés listo.</Empty>}</Section>
       <Section title="Hábitos de hoy">{data.habits.length?data.habits.map(habitRow):<Empty>No hay hábitos activos.</Empty>}</Section>
       <Section title="Bandeja de registros recientes">{data.journals.length?data.journals.map(j=><div className={styles.item} key={j.id}><span className={styles.icon} aria-hidden="true">≡</span><div><strong>{j.title||j.entry_type}</strong><small>{systemName(j.system_key)} · {j.occurred_on}</small></div></div>):<Empty>Tus notas y reflexiones aparecerán aquí.</Empty>}<Link className={styles.button} href="/?vista=crear">+ Capturar algo</Link></Section>
-      <Section title="Camino Bíblico"><div className={styles.list}><Link className={styles.item} href="/camino-biblico"><span className={styles.icon}>✦</span><div><strong>Lectura y diario espiritual</strong><small>Continuar tu seguimiento</small></div><span>›</span></Link><a className={styles.item} href="https://www.biblegateway.com/" target="_blank" rel="noreferrer"><div><strong>Consultar Bible Gateway</strong><small>Abre la Biblia en otra pestaña</small></div><span>↗</span></a></div></Section>
+      <Section title="Camino Bíblico"><div className={styles.list}><Link className={styles.item} href="/camino-biblico"><span className={styles.icon}>✦</span><div><strong>Lectura y diario espiritual</strong><small>Continuar tu seguimiento</small></div><span>›</span></Link><a className={styles.item} href="https://www.biblegateway.com/reading-plans/verse-of-the-day/today?version=RVR1960" target="_blank" rel="noreferrer"><div><strong>Versículo del día</strong><small>Reina-Valera 1960 · Bible Gateway</small></div><span>↗</span></a></div></Section>
     </>}
   </div>;
 }
