@@ -2,14 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Maestro — Centro de progreso personal",
+    id: "/",
+    name: "MAESTRO OS",
     short_name: "Maestro",
-    description: "Estudia, crea, crece y revisa tu progreso desde un solo lugar.",
-    start_url: "/seguimientos/index.html",
+    description: "Tu sistema operativo personal.",
+    start_url: "/",
+    scope: "/",
     display: "standalone",
-    background_color: "#f4f1e8",
-    theme_color: "#2f6657",
-    lang: "es",
+    background_color: "#fafaf8",
+    theme_color: "#315d4b",
+    lang: "es-CO",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
   };
 }
