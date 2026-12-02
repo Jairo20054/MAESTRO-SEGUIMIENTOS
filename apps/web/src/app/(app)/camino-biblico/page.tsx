@@ -36,6 +36,7 @@ export default async function BiblePage() {
         title="Camino Bíblico"
         description="Lee, comprende y aplica. Diario, biblioteca y progreso espiritual bajo una sola cuenta."
       />
+      <section className="panel section-block"><h2>Versículo del día</h2><p>Consulta el pasaje diario en la fuente original y registra tu estudio aquí.</p><a className="primary-button" href="https://www.biblegateway.com/reading-plans/verse-of-the-day/today?version=RVR1960" target="_blank" rel="noreferrer">Leer en Bible Gateway ↗</a></section>
       <section className="metric-grid compact">
         <article className="metric-card">
           <span>Días activos</span>
