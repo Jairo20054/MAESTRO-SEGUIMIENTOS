@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // The original catalog already lives on the public, local-storage-only path.
+  // Resolve the launch URL before any session middleware can redirect it.
+  async redirects() {
+    return [{ source: "/", destination: "/seguimientos/index.html", permanent: false }];
+  },
   async headers() {
     return [
       {

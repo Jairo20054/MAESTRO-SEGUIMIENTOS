@@ -16,7 +16,7 @@ export function NeonForm(){
       const result=signup?await auth.signUp.email({email,password,name}):await auth.signIn.email({email,password});
       if(result.error){setError(result.error.message||"No se pudo iniciar sesión.");return}
       const session=await auth.getSession();
-      if(session.data?.user){window.location.assign("/");return}
+      if(session.data?.user){window.location.assign("/seguimientos/index.html#sistemas");return}
       setError("Revisa el correo de verificación o inicia sesión cuando tu cuenta esté activa.");
     }catch{setError("No se pudo conectar a Neon. Intenta nuevamente.")}finally{setBusy(false)}
   }

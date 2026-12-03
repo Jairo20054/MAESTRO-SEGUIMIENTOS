@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "MAESTRO OS",
     short_name: "Maestro",
     description: "Tu sistema operativo personal.",
-    start_url: "/",
+    start_url: "/seguimientos/index.html",
     scope: "/",
     display: "standalone",
     background_color: "#fafaf8",
