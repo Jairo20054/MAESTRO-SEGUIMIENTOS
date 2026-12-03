@@ -69,7 +69,7 @@ export default async function SettingsPage() {
           <p className="eyebrow">Importante</p>
           <h2>Protege tu cuenta</h2>
           <p>
-            Tu cuenta Neon sincroniza tus datos entre dispositivos. Conserva respaldos privados de tus registros.
+            Tu cuenta Neon protege los datos de tu cuenta. Los sistemas originales conservan su propio almacenamiento; usa Respaldos para sincronizar las fuentes compatibles.
           </p>
           <NeonSignOut />
         </div>
