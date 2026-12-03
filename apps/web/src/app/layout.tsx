@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
+import Script from "next/script";
 import { PwaRegistration } from "@/components/pwa-registration";
 import "./globals.css";
 
@@ -29,10 +30,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
+      <head><link rel="stylesheet" href="/seguimientos/personalization.css?v=6" /></head>
       <body className={geist.variable}>
         {children}
         <PwaRegistration />
+        <Script src="/seguimientos/settings.js?v=6" strategy="afterInteractive" />
       </body>
     </html>
   );

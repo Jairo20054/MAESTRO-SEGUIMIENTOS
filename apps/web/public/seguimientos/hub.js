@@ -100,7 +100,7 @@ Object.assign(guides, {"5s":["Zona o proceso auditado","Hallazgo y acción corre
 const agendaKey="maestro_agenda_v1";
 const agendaGet=()=>{try{const raw=JSON.parse(localStorage.getItem(agendaKey)||"[]");return Array.isArray(raw)?raw.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string"&&x.title.length<=160&&ids.has(x.module)&&dateOk(x.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)&&Number.isFinite(x.duration)&&x.duration>=1&&x.duration<=240):[]}catch{return []}};
 function agendaSave(list){try{localStorage.setItem(agendaKey,JSON.stringify(list));return true}catch{notify("No se pudo guardar la agenda.");return false}}
-knownKeys.add(agendaKey);
+knownKeys.add(agendaKey);knownKeys.add("maestro_preferences_v1");
 const oldPortable=portable;
 portable=function(scope){let o=oldPortable(scope);const list=agendaGet().filter(x=>scope==="all"||x.module===scope);o.storage[agendaKey]=JSON.stringify(list);return o};
 const importBeforeAgenda=applyImport;
@@ -139,11 +139,11 @@ dataView=function(){
  return '<div class="intro"><p class="eyebrow">Protege tus registros</p><h1>Respaldos</h1><p class="muted">Conserva tus datos originales y los registros anteriores. Los datos locales pertenecen a este navegador y dominio.</p></div><section class="card"><h2>Respaldo local</h2><p>Exporta los registros y las fuentes locales compatibles detectadas: '+keys.length+'. Para otros formatos utiliza el respaldo del sistema original.</p><div class="actions"><button class="primary" data-export="all">Exportar JSON</button><button data-import="all">Importar JSON</button></div><div class="actions"><button id="prevBackup">Descargar copia previa</button></div></section><section class="card cloud"><h2>Respaldo privado en Neon</h2><p>Sincronización manual de las fuentes compatibles con tu cuenta. No sustituye los respaldos de cada original.</p><div class="actions"><button class="primary" id="syncCloud">Sincronizar ahora</button><a class="button" href="/respaldo">Datos de mi cuenta</a></div><p id="cloudStatus" role="status" class="small muted"></p></section>'+(db.archives.length?'<section class="card"><h2>Archivos conservados</h2>'+db.archives.map((a,i)=>'<div class="journal"><b>'+esc(a.name)+'</b><button data-download="'+i+'">Descargar original</button></div>').join("")+'</section>':'');
 };
 render=function(){
- if(location.hash==="#configuracion"){document.body.classList.toggle("dark",db.theme==="dark");document.querySelectorAll("[data-tab]").forEach(el=>el.dataset.tab==="configuracion"?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current"));$("#view").innerHTML=window.MaestroSettings.view();window.MaestroSettings.bind();return}
- if(location.hash==="#datos"){oldRender();$("#syncCloud")?.addEventListener("click",cloudSync);return}
+ if(location.hash==="#configuracion"){document.body.classList.toggle("dark",db.theme==="dark");document.querySelectorAll("[data-tab]").forEach(el=>el.dataset.tab==="configuracion"?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current"));$("#view").innerHTML=window.MaestroSettings.view();window.MaestroSettings.bind();window.MaestroSettings.appearance();return}
+ if(location.hash==="#datos"){oldRender();$("#syncCloud")?.addEventListener("click",cloudSync);window.MaestroSettings.appearance();return}
  document.body.classList.toggle("dark",db.theme==="dark");
  document.querySelectorAll("[data-tab]").forEach(el=>el.dataset.tab==="sistemas"?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current"));
- $("#view").innerHTML=originalsView();
+ $("#view").innerHTML=originalsView();window.MaestroSettings.appearance();
  const original=modules.find(m=>location.hash==="#mod-"+m.id);
  if(original)location.replace(original.legacy);
 };

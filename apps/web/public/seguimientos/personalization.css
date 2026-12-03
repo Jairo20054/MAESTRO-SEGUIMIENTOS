@@ -1,0 +1,29 @@
+
+/* Explicit per-section styling; original is the non-overridden default. */
+[data-maestro-palette=forest],[data-maestro-card-palette=forest]{--maestro-color:#23654d;--maestro-on:#fff;--maestro-light:#a7e4c8;--maestro-soft:#e5f1e9;--maestro-card-accent:#23654d}
+[data-maestro-palette=ocean],[data-maestro-card-palette=ocean]{--maestro-color:#185b95;--maestro-on:#fff;--maestro-light:#aed9ff;--maestro-soft:#e7f0fc;--maestro-card-accent:#185b95}
+[data-maestro-palette=violet],[data-maestro-card-palette=violet]{--maestro-color:#63439b;--maestro-on:#fff;--maestro-light:#dfc8ff;--maestro-soft:#f0eafa;--maestro-card-accent:#63439b}
+[data-maestro-palette=terra],[data-maestro-card-palette=terra]{--maestro-color:#9b492f;--maestro-on:#fff;--maestro-light:#ffc6ad;--maestro-soft:#fbece5;--maestro-card-accent:#9b492f}
+[data-maestro-palette=slate],[data-maestro-card-palette=slate]{--maestro-color:#465568;--maestro-on:#fff;--maestro-light:#d0deee;--maestro-soft:#e9edf2;--maestro-card-accent:#465568}
+html[data-maestro-palette]:not([data-maestro-palette=original]) .maestro-return-bar{background:var(--maestro-color)}
+html[data-maestro-palette]:not([data-maestro-palette=original]) .maestro-return-bar a{color:white;border-color:#ffffff8c}
+html:is([data-maestro-section=hub],[data-maestro-section=backup],[data-maestro-section=settings])[data-maestro-palette]:not([data-maestro-palette=original]) body{--accent:var(--maestro-color);--soft:var(--maestro-soft)}
+html:is([data-maestro-section=hub],[data-maestro-section=backup],[data-maestro-section=settings])[data-maestro-palette]:not([data-maestro-palette=original]) body.dark{--accent:var(--maestro-light);--soft:color-mix(in srgb,var(--maestro-color) 33%,#19232e)}
+html[data-maestro-palette]:not([data-maestro-palette=original]) :is(.primary,.btn.primary,.btn-primary,.primary-button,.study-primary){background:var(--maestro-color)!important;color:white!important;border-color:var(--maestro-color)!important}
+html[data-maestro-palette]:not([data-maestro-palette=original]) :is(.study-careers button.chosen,.study-semesters button.active){background:var(--maestro-color);border-color:var(--maestro-color);color:white}
+html[data-maestro-palette]:not([data-maestro-palette=original]) .setting-switch input:checked+span{background:var(--maestro-color);border-color:var(--maestro-color)}
+.original-card[data-maestro-card-palette]:not([data-maestro-card-palette=original]) .original-symbol{background:var(--maestro-soft);color:var(--maestro-color)}
+.original-card[data-maestro-card-palette]:not([data-maestro-card-palette=original]){border-inline-start:4px solid var(--maestro-color)}
+html[data-maestro-density=compact] :is(.original-card,.settings-card,.card,.study-panel,.panel,.goal-card){padding:clamp(10px,2.8vw,14px)!important}
+html[data-maestro-density=comfortable] :is(.original-card,.settings-card,.card,.study-panel,.panel,.goal-card){padding:clamp(18px,4vw,25px)!important}
+html[data-maestro-density=compact] .originals-grid{gap:8px}
+html[data-maestro-density=comfortable] .originals-grid{gap:18px}
+html[data-maestro-corners=soft] :is(.original-card,.settings-card,.card,.study-panel,.panel,.goal-card){border-radius:12px!important}
+html[data-maestro-corners=round] :is(.original-card,.settings-card,.card,.study-panel,.panel,.goal-card){border-radius:28px!important}
+html[data-maestro-corners=square] :is(.original-card,.settings-card,.card,.study-panel,.panel,.goal-card){border-radius:4px!important}
+html[data-maestro-text=large] :is(.original-card h2,.settings-card h2,.study-panel h2,.card h2,.panel h2){font-size:max(21px,1.3em)!important}
+html[data-maestro-text=extra] :is(.original-card h2,.settings-card h2,.study-panel h2,.card h2,.panel h2){font-size:max(24px,1.45em)!important}
+html[data-maestro-text=large] :is(main p,main small,main label,main .button,main button,.setting-copy small){font-size:max(16px,1em)!important;overflow-wrap:anywhere}
+html[data-maestro-text=extra] :is(main p,main small,main label,main .button,main button,.setting-copy small){font-size:max(18px,1em)!important;overflow-wrap:anywhere}
+@media(max-width:420px){html[data-maestro-text=extra] .setting-row{flex-wrap:wrap}html[data-maestro-text=extra] .setting-row .setting-copy{flex-basis:100%}}
+@media print{.style-preview{display:none}}
