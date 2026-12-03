@@ -86,8 +86,8 @@
     @media(max-width:700px){.container{width:min(100% - 22px,1180px)}.hero{padding-top:48px}.hero-grid,.grid-2,.grid-3,.grid-4,.form-grid,.myth-table{grid-template-columns:1fr}.brain-card{order:-1}.mini-grid{grid-template-columns:1fr 1fr 1fr}.loop{grid-template-columns:1fr 1fr}.loop-item:nth-child(2):after{display:none}.tracker{grid-template-columns:repeat(6,1fr)}.section-head{display:block}.section-head p{margin-top:10px}.footer-grid{display:block}.topbar-inner{min-height:62px}h1{font-size:2.65rem}}
     @media print{.topbar,.hero-actions,.icon-btn,.tracker-head .btn,.quiz-options,.quiz-result{display:none!important}body{background:white;color:#111}.card,.lab,.brain-card{box-shadow:none}.print-only{display:block}section{padding:28px 0}.container{width:100%}a{color:#111}}
   </style>
-</head>
-<body>
+<link rel="stylesheet" href="./original-mobile.css?v=5"><script src="./settings.js?v=5" defer></script></head>
+<body><nav class="maestro-return-bar" aria-label="Maestro"><a href="./index.html#sistemas">← Maestro</a><a href="./index.html#configuracion">⚙ Ajustes</a></nav>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand"><span class="brand-mark">N</span><span>Neurociencia práctica</span></div>
@@ -386,5 +386,5 @@
     if(!$('#startDate').value && !state.plan.startDate)$('#startDate').value=new Date().toISOString().slice(0,10);
     renderPlan();renderTracker();
   </script>
-<a href="./index.html#sistemas" style="position:fixed;z-index:2147483647;top:max(8px,env(safe-area-inset-top));right:8px;background:#173e36;color:#fff;padding:9px 13px;border-radius:20px;font:600 13px system-ui;text-decoration:none;box-shadow:0 3px 12px #0003">← Maestro</a></body>
+</body>
 </html>
