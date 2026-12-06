@@ -5,10 +5,10 @@ const info=s=>Buffer.from(s,"utf8");
 const hmac=(k,v)=>createHmac("sha256",k).update(v).digest();
 const expand=(prk,context,n)=>hmac(prk,Buffer.concat([context,Buffer.from([1])])).subarray(0,n);
 async function sql(query,params=[]){
- const conn=new URL(process.env.DATABASE_URL);
+ const conn=new URL(process.env.PUSH_DATABASE_URL||process.env.DATABASE_URL);
  conn.pathname="/maestro";
- const r=await fetch("https://"+conn.hostname+"/sql",{method:"POST",headers:{"Content-Type":"application/json","Neon-Connection-String":conn.toString(),"Neon-Raw-Text-Output":"false","Neon-Array-Mode":"false"},body:JSON.stringify({query,params}),signal:AbortSignal.timeout(12000)});
- if(!r.ok)throw Error("database_"+r.status);
+ const r=await fetch("https://"+conn.hostname.replace(/^[^.]+/,"api")+"/sql",{method:"POST",headers:{"Content-Type":"application/json","Neon-Connection-String":conn.toString(),"Neon-Raw-Text-Output":"true","Neon-Array-Mode":"false"},body:JSON.stringify({query,params:params.map(v=>v===null?null:String(v))}),signal:AbortSignal.timeout(12000)});
+ if(!r.ok){let detail={};try{detail=await r.json()}catch{};const code=typeof detail.code==="string"&&/^[A-Z0-9]{5}$/.test(detail.code)?detail.code:"";const kind=String(detail.message||"").toLowerCase();throw Error("database_"+r.status+"_"+code+"_"+(/password|authentication/.test(kind)?"auth":/role|permission/.test(kind)?"role":/database/.test(kind)?"database":/connection string|connection-string|url/.test(kind)?"connection":/param|parse|json/.test(kind)?"params":"other"));}
  const result=await r.json();return result.rows||[];
 }
 const parse=v=>typeof v==="string"?JSON.parse(v):v;
