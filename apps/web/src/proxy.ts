@@ -3,7 +3,7 @@ import { getNeonAuth,isNeonConfigured } from "@/lib/neon/auth-server";
 export default function proxy(request:NextRequest){
   // Login and the same-origin auth endpoints must remain reachable even if
   // an old cookie cannot be validated. Protected pages still require a session.
-  if(request.nextUrl.pathname==="/login"||request.nextUrl.pathname==="/sin-acceso"||request.nextUrl.pathname.startsWith("/api/auth/"))return NextResponse.next();
+  if(request.nextUrl.pathname==="/login"||request.nextUrl.pathname==="/sin-acceso"||request.nextUrl.pathname.startsWith("/api/auth/")||request.nextUrl.pathname==="/api/push")return NextResponse.next();
   if(!isNeonConfigured()){
     if(request.nextUrl.pathname==="/login"||request.nextUrl.pathname.startsWith("/api/auth"))return NextResponse.next();
     return NextResponse.redirect(new URL("/login",request.url));

@@ -31,11 +31,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <head><link rel="stylesheet" href="/seguimientos/personalization.css?v=6" /></head>
+      <head><link rel="stylesheet" href="/seguimientos/personalization.css?v=7" /></head>
       <body className={geist.variable}>
         {children}
         <PwaRegistration />
-        <Script src="/seguimientos/settings.js?v=6" strategy="afterInteractive" />
+        <Script src="/seguimientos/push-client.js?v=7" strategy="afterInteractive" />
+        <Script src="/seguimientos/settings.js?v=7" strategy="afterInteractive" />
       </body>
     </html>
   );

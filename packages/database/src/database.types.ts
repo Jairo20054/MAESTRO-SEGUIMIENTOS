@@ -664,6 +664,9 @@ export type Database = {
     };
     Functions: {
       maestro_ensure_owner: { Args: Record<never, never>; Returns: string };
+      maestro_push_status: { Args: { device: string }; Returns: Json };
+      maestro_push_save: { Args: {device: string; subscription: Json; settings: Json}; Returns: Json };
+      maestro_push_pause: { Args: {device: string}; Returns: Json };
     };
     Enums: {
       [_ in never]: never;
