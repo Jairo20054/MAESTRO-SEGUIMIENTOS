@@ -1,15 +1,34 @@
+import {neon} from "@neondatabase/serverless";
+import {parseTriggerDelivery,isScheduleTriggerInvocation} from "@neon/functions/triggers";
 import {createECDH,createPrivateKey,createCipheriv,createHmac,randomBytes,generateKeyPairSync,sign} from "node:crypto";
 const base64=b=>Buffer.from(b).toString("base64url");
 const decode=s=>Buffer.from(s,"base64url");
 const info=s=>Buffer.from(s,"utf8");
 const hmac=(k,v)=>createHmac("sha256",k).update(v).digest();
 const expand=(prk,context,n)=>hmac(prk,Buffer.concat([context,Buffer.from([1])])).subarray(0,n);
+let client;
+function safeDbError(error){
+ const code=String(error?.code||error?.sourceError?.code||"");
+ if(/^[A-Z0-9_]{3,30}$/.test(code))return code;
+ const message=String(error?.message||"");
+ const http=message.match(/(?:HTTP status|status code)\s*[:]?\s*(\d{3})/i);
+ if(http)return "http_"+http[1];
+ if(/certificate|ssl|channel binding/i.test(message))return "tls";
+ if(/authentication|password/i.test(message))return "auth";
+ if(/timeout|aborted/i.test(message))return "timeout";
+ if(/fetch|network|socket/i.test(message))return "network";
+ return "unknown";
+}
 async function sql(query,params=[]){
- const conn=new URL(process.env.PUSH_DATABASE_URL||process.env.DATABASE_URL);
- conn.pathname="/maestro";
- const r=await fetch("https://"+conn.hostname.replace(/^[^.]+/,"api")+"/sql",{method:"POST",headers:{"Content-Type":"application/json","Neon-Connection-String":conn.toString(),"Neon-Raw-Text-Output":"true","Neon-Array-Mode":"false"},body:JSON.stringify({query,params:params.map(v=>v===null?null:String(v))}),signal:AbortSignal.timeout(12000)});
- if(!r.ok){let detail={};try{detail=await r.json()}catch{};const code=typeof detail.code==="string"&&/^[A-Z0-9]{5}$/.test(detail.code)?detail.code:"";const kind=String(detail.message||"").toLowerCase();throw Error("database_"+r.status+"_"+code+"_"+(/password|authentication/.test(kind)?"auth":/role|permission/.test(kind)?"role":/database/.test(kind)?"database":/connection string|connection-string|url/.test(kind)?"connection":/param|parse|json/.test(kind)?"params":"other"));}
- const result=await r.json();return result.rows||[];
+ if(!client){
+  const databaseUrl=process.env.DATABASE_URL;
+  if(!databaseUrl)throw Error("database_url_missing");
+  const conn=new URL(databaseUrl);
+  conn.pathname="/maestro";
+  client=neon(conn.toString(),{arrayMode:false,fullResults:false});
+ }
+ try{return await client.query(query,params,{fetchOptions:{signal:AbortSignal.timeout(12000)}})}
+ catch(e){throw Error("database_"+safeDbError(e))}
 }
 const parse=v=>typeof v==="string"?JSON.parse(v):v;
 async function keys(){
@@ -70,10 +89,10 @@ async function dispatch(){
 }
 export default {async fetch(request){
  const path=new URL(request.url).pathname;
- if(request.method==="GET"&&path==="/health"){try{const r=await sql("SELECT checked_at,result FROM private.maestro_push_health WHERE id");return Response.json({ok:true,scheduler:r[0]||null},{headers:{"Cache-Control":"no-store"}})}catch{return Response.json({ok:false},{status:503})}}
+ if(request.method==="GET"&&path==="/health"){try{const r=await sql("SELECT checked_at,result FROM private.maestro_push_health WHERE id");return Response.json({ok:true,scheduler:r[0]||null},{headers:{"Cache-Control":"no-store","X-Maestro-Push-Revision":"http-driver-1"}})}catch(e){console.error("maestro_push_health",String(e.message).slice(0,80));return Response.json({ok:false},{status:503,headers:{"Cache-Control":"no-store","X-Maestro-Push-Revision":"http-driver-1"}})}}
  if(request.method!=="POST"||path!=="/cron")return new Response("Not found",{status:404});
- const header=request.headers.get("x-neon-trigger-invocation-id");if(!header)return new Response("Unauthorized",{status:401});
- let body;try{body=await request.json()}catch{return new Response("Invalid payload",{status:400})}
- if(body.invocation_id!==header||body.version!==1||body.trigger?.type!=="schedule"||body.trigger?.name!=="maestro-push-quarter-hour"||!body.data?.scheduled_at)return new Response("Unauthorized",{status:401});
+ const delivery=await parseTriggerDelivery(request);
+ if(!delivery.ok||!isScheduleTriggerInvocation(delivery.invocation)||delivery.invocation.trigger.name!=="maestro-push-quarter-hour")return new Response("Unauthorized",{status:401});
  try{return Response.json({ok:true,...await dispatch()})}catch(e){console.error("maestro_push_dispatch",String(e.message).slice(0,80));return Response.json({ok:false},{status:500})}
 }};
+
