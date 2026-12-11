@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prueba de notificaciones | Maestro OS</title>
+<style>:root{color-scheme:light;font:16px system-ui,sans-serif;background:#f4f1e8;color:#242c26}*{box-sizing:border-box}main{max-width:34rem;margin:clamp(1rem,6vh,4rem) auto;padding:0 1rem}section{background:#fffdf6;border:1px solid #ddd7c8;border-radius:1.2rem;padding:clamp(1rem,5vw,2rem)}h1{font-size:clamp(1.55rem,5vw,2rem);margin:.35rem 0 1rem}p,li{line-height:1.5}small{color:#425447;font-weight:650}.actions{display:grid;gap:.65rem;margin:1.1rem 0}button{padding:.8rem;min-height:3rem;border-radius:.65rem;border:1px solid #425447;background:white;color:#242c26;font:600 1rem system-ui}button.primary{background:#294b37;color:white}button:disabled{opacity:.56}a{color:#264d36}a:focus-visible,button:focus-visible{outline:3px solid #8e651c;outline-offset:3px}[role=status]{padding:.7rem;background:#e9eee4;border-radius:.5rem}</style>
+</head><body><main><section><small>MAESTRO OS · DIAGNÓSTICO</small><h1>Prueba una notificación</h1><p>No necesitas una cuenta. Esta prueba muestra un aviso en este navegador sin modificar tus datos. No prueba los recordatorios de Neon.</p>
+<div class="actions"><button type="button" id="permission">1. Permitir en Chrome</button><button type="button" class="primary" id="send">2. Crear notificación de prueba</button></div>
+<p id="status" role="status" aria-live="polite">Comprobando los permisos…</p>
+<details><summary>¿El aviso de permiso no se cierra o quedó bloqueado?</summary><p>Abre esta página directamente en Chrome, no dentro de otra app. Si el cuadro de permiso queda abierto, pulsa Atrás. En el icono de información del sitio, junto a la dirección, abre <strong>Permisos → Notificaciones</strong>. Si Android bloqueó Chrome, revisa <strong>Ajustes → Aplicaciones → Chrome → Notificaciones</strong>. No borres datos del sitio.</p></details>
+<p><a href="/seguimientos/index.html#configuracion">Volver a Configuración</a></p>
+</section></main>
+<script>
+"use strict";
+const permit=document.getElementById("permission"),send=document.getElementById("send"),status=document.getElementById("status");
+const say=text=>{status.textContent=text};
+const supported=()=>window.isSecureContext&&"Notification" in window&&"serviceWorker" in navigator;
+let requesting=false,sending=false;
+function paint(report=true){
+ if(!supported()){permit.disabled=send.disabled=true;if(report)say("Abre esta página en Chrome, fuera de modo incógnito, para hacer la prueba.");return}
+ const p=Notification.permission;
+ permit.disabled=requesting||p!=="default";send.disabled=sending||p!=="granted";
+ if(report)say(p==="granted"?"Permiso concedido. Ya puedes crear la notificación de prueba.":p==="denied"?"El permiso está bloqueado. Puedes cambiarlo en Permisos del sitio, sin borrar datos.":"Chrome aún no tiene permiso. Pulsa «Permitir en Chrome» o actívalo en los permisos del sitio.");
+}
+function bounded(p,ms){
+ let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),ms)})]).finally(()=>clearTimeout(timer));
+}
+permit.addEventListener("click",async()=>{
+ if(!supported()||requesting||Notification.permission!=="default")return;
+ requesting=true;paint(false);
+ try{const pending=Notification.requestPermission();say("Responde al cuadro de permiso de Chrome o pulsa Atrás para cancelarlo.");await bounded(pending,12000)}catch{}
+ finally{requesting=false;paint()}
+});
+send.addEventListener("click",async()=>{
+ if(!supported()||sending||Notification.permission!=="granted"){paint();return}
+ sending=true;paint(false);say("Creando la notificación en este teléfono…");
+ try{
+  const reg=await bounded(navigator.serviceWorker.register("./sw.js",{scope:"./"}),6000);
+  const ready=await new Promise((resolve,reject)=>{
+   const stopAt=Date.now()+6000;
+   const check=()=>{if(reg.active?.state==="activated")resolve(reg);else if(Date.now()>=stopAt)reject(Error("worker"));else setTimeout(check,80)};
+   check();
+  });
+  if(ready.scope!==new URL("./",location.href).href)throw Error("scope");
+  await bounded(ready.showNotification("Maestro OS · Prueba",{body:"Si ves este aviso, Chrome puede mostrar notificaciones en este dispositivo.",icon:"/seguimientos/icon.svg",tag:"maestro-aviso-local-prueba"}),6000);
+  say("Prueba creada. Desliza desde arriba para buscar «Maestro OS · Prueba». Si no aparece, revisa los permisos de Chrome en Android.");
+ }catch{say("No se pudo mostrar la prueba. Revisa los permisos de Chrome y vuelve a intentarlo.");}
+ finally{sending=false;paint(false)}
+});
+window.addEventListener("focus",()=>paint(!sending&&!requesting));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")paint(!sending&&!requesting)});
+paint();
+</script></body></html>
