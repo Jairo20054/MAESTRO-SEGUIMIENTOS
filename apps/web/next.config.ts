@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  async redirects() {
+    return [{ source: "/", missing: [{ type: "query", key: "clasico" }], destination: "/seguimientos/index.html", permanent: false }];
+  },
   async headers() {
     return [
       {
