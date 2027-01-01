@@ -5,7 +5,7 @@ function mountains(c){
   let seed=303
   const rand=()=>((seed=seed*16807%2147483647)/2147483647)
   const sky=ctx.createLinearGradient(0,0,0,h)
-  ;['#aed6ce','#f8e4bc','#ffd1a0'].forEach((v,i)=>sky.addColorStop(i/2,v))
+  ;['#708dab','#f2c994','#f6ae76'].forEach((v,i)=>sky.addColorStop(i/2,v))
   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h)
   ctx.fillStyle='#fffae2';ctx.beginPath();ctx.arc(1112,108,54,0,Math.PI*2);ctx.fill()
   for(let i=0;i<23;i++){
@@ -26,13 +26,13 @@ function mountains(c){
     }
     ctx.lineTo(w,h);ctx.closePath();ctx.fill()
   }
-  ridge('#c5cbb4',[150,150,170,140,112,148,98,144,112,160,95,100,55])
-  ridge('#97b5a6',[70,120,80,106,82,130,142,180,146,178,135,120,94])
-  ridge('#719f93',[130,130,150,130,100,89,124,137,181,198,233,263,280])
-  ridge('#4a8378',[280,260,300,280,260,250,290,255,239,213,183,152,122],7)
-  ridge('#29685f',[125,112,91,105,106,130,112,160,195,240,264,304,330],9)
-  ridge('#154c46',[320,340,360,375,365,350,340,335,330,308,272,237,188],18)
-  ctx.strokeStyle='#385e55';ctx.lineWidth=2
+  ridge('#bbb1a5',[150,150,170,140,112,148,98,144,112,160,95,100,55])
+  ridge('#8997a4',[70,120,80,106,82,130,142,180,146,178,135,120,94])
+  ridge('#657e96',[130,130,150,130,100,89,124,137,181,198,233,263,280])
+  ridge('#42617b',[280,260,300,280,260,250,290,255,239,213,183,152,122],7)
+  ridge('#2e4d67',[125,112,91,105,106,130,112,160,195,240,264,304,330],9)
+  ridge('#1b364e',[320,340,360,375,365,350,340,335,330,308,272,237,188],18)
+  ctx.strokeStyle='#2a4357';ctx.lineWidth=2
   for(const [x,y,s] of [[928,82,12],[954,58,8],[973,89,6]]){
     ctx.beginPath();ctx.moveTo(x-s,y-s*.4);ctx.quadraticCurveTo(x-3,y-s*.42,x,y+2);ctx.quadraticCurveTo(x+4,y-s*.67,x+s,y-s*.7);ctx.stroke()
   }
@@ -40,3 +40,4 @@ function mountains(c){
   for(let i=0;i<im.data.length;i+=4){let n=(rand()-.5)*11;for(let j=0;j<3;j++)im.data[i+j]+=n}
   ctx.putImageData(im,0,0)
 }
+

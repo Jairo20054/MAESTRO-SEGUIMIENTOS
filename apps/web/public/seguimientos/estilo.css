@@ -1,0 +1,175 @@
+body{--base:#f4f6fa;--sheet:#fff;--ink:#18273d;--sub:#566881;--line:#e3e8ef;--tint:#f2f5fa;--accent:#176653;--wash:#e1f2e9;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.014em}
+
+body[data-mode=dark]{--base:#101721;--sheet:#182231;--ink:#edf4ff;--sub:#b3c2d6;--line:#2c3b4d;--tint:#202e40}
+
+header{background:transparent;border:0}
+.top,main{width:min(1080px,100% - 80px)}
+.brand span{background:var(--ink);color:var(--sheet);font-family:Georgia,serif;font-weight:normal;letter-spacing:-.04em}
+.top{height:82px;border-bottom:1px solid var(--line)}
+.brand{font-size:1.42em}
+.top nav{background:var(--sheet);border:1px solid var(--line);padding:4px;border-radius:18px}
+.top nav a{border-radius:13px;min-height:39px}
+.top nav a[aria-current=page]{background:var(--ink);color:var(--sheet)}
+main{padding-top:26px}
+.headline{margin-bottom:22px}
+h1{font-family:Georgia,serif;font-size:2.65em;letter-spacing:-.055em;font-weight:400}
+.date{font-size:.92em;text-transform:capitalize}
+.datebtn{border-radius:13px}
+.card{border-radius:19px;box-shadow:0 3px 12px #10295204}
+.hero{border-radius:23px;min-height:206px;background:#142b44}
+.hero:after{background:linear-gradient(90deg,#112842 0%,#132f4cef 28%,#18375590 54%,#152c4210 81%)}
+.hero canvas{inset:0;width:100%;object-position:70% center}
+.hero section{width:64%;padding:28px 34px}
+.hero h2{font-family:Georgia,serif;font-size:clamp(28px,3.1vw,41px);font-weight:400;line-height:1.13;letter-spacing:-.038em;margin:12px 0 16px}
+.hero .eyebrow{color:#ffdfad;font-size:.72em}
+.hero .primary{background:#fcf2dc;color:#172c3d;border:0;min-height:42px;font-weight:650}
+.hero .primary:hover{background:#fff}
+.hero .actions{gap:8px}
+.hero .actions>*{flex:none}
+.hero .secondary{background:#152b426e;min-height:42px}
+.hero .secondary:hover{background:#ffffff30}
+.hero .actions .icon{min-width:42px;width:42px;padding:0}
+.hero .actions button{padding-inline:14px}
+.hero .actions{margin:0}
+.cols{gap:19px;margin-top:19px;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.stack{gap:16px}
+.tile{border-radius:13px}
+.card .row{padding-block:14px}
+.task{font-weight:600}
+.row .check{height:25px;width:25px;border-radius:9px}
+.taskline{display:flex;align-items:center;border-bottom:1px solid var(--line);gap:7px}
+.taskline .row{border:0;flex:1}
+.taskline:last-child{border:0}
+.taskline .icon{color:var(--sub);width:35px}
+.strip{display:flex;gap:5px;margin:15px 0 4px}
+.strip i{height:6px;border-radius:5px;background:var(--tint);flex:1}
+.strip i.ok{background:var(--accent)}
+.card .slim{min-height:36px}
+.topline{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.topline small{font-weight:600}
+.count{font-size:1.5em;letter-spacing:-.045em}
+.chart{margin-top:20px}
+.column{height:60px;width:75%}
+.chart button{gap:5px}
+.card .muted{font-size:.94em}
+.row small{font-weight:400}
+.caption{margin:8px 0 14px;color:var(--sub);font-size:.9em}
+.actions .link{padding:0 9px}
+.cards .card{height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px}
+.cards .card .bar{margin:4px 0}
+.cards .card .goalproject{margin:auto 0 0;padding-top:10px;font-weight:400}
+.card .date{font-size:.82em}
+.card .end{flex-shrink:0}
+.link:hover{text-decoration:underline}
+.quick{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.quick .link{flex:1;justify-content:flex-start}
+.tagline{border-radius:14px;padding:14px 16px;background:var(--wash);color:var(--accent);margin:14px 0;white-space:pre-line}
+.tagline small{color:inherit}
+.history{margin-top:14px;padding:13px 0;border-top:1px solid var(--line)}
+.setting{max-width:730px}
+summary{list-style-position:inside;color:var(--accent);cursor:pointer;padding-block:13px;font-weight:600}
+details summary:focus-visible{outline:2px solid var(--accent)}
+.card details[open]{border-top:1px solid var(--line)}
+.checkgroup{margin:16px 0}
+.checkgroup .row{padding:12px 0}
+.checkgroup .done{color:var(--accent)}
+.empty{padding:18px 4px}
+.empty .actions{justify-content:center}
+.hero .empty p{color:#fff}
+.empty .actions button{flex:0 1 auto}
+.primary:disabled{opacity:.72}
+.taskline .row:disabled{opacity:.75}
+.card .row.done .task{color:var(--sub)}
+.card .row.done small{opacity:.9}
+.seg .on{font-weight:700}
+.card .narrowlabel{font-size:.83em}
+.card h2{font-size:1.18em}
+.headline .primary{flex-shrink:0}
+.quick .link,.quick .secondary{font-size:.9em}
+.solo{margin-top:14px}
+.solo small{margin:6px 0}
+.note{overflow-wrap:anywhere}
+.hint{color:var(--sub);font-size:.85em;margin-top:5px}
+.soft{background:var(--tint);border-radius:12px;padding:12px 14px}
+.soft b{display:block;margin-bottom:4px}
+dialog .primary.solo{position:sticky;bottom:0;box-shadow:0 9px 0 var(--sheet)}
+.seg{flex-wrap:wrap}
+.seg button{min-width:65px}
+dialog textarea{min-height:70px}
+dialog h2{font-size:1.35em}
+.err{white-space:normal}
+.compact .taskline .row,.compact .card .row{padding-block:7px}
+.compact .tile{width:36px;height:36px}
+.compact .hero{min-height:152px}
+.compact .hero section{padding:18px 24px}
+.compact .hero h2{font-size:1.55em}
+.compact .card{padding-block:16px}
+.compact .cols,.compact .stack{gap:12px}
+.compact .cols{margin-top:12px}
+
+@media(max-width:940px){.top,main{width:calc(100% - 40px)}
+.top nav a{padding-inline:10px}
+.big .top nav a{font-size:.8em}
+.hero section{width:73%}
+.cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.big .range .datebtn{min-width:35px}
+}
+
+@media(max-width:760px){.top,main{width:calc(100% - 32px)}
+.top{height:60px}
+.top nav{border-radius:0;border-width:1px 0 0;padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+.top nav a{min-height:51px;gap:4px}
+.top nav a[aria-current=page]{color:var(--accent);background:var(--wash)}
+.brand{font-size:1.22em}
+.headline{margin-bottom:14px}
+.headline h1{font-size:2.1em}
+.date{font-size:.84em}
+.range{margin:10px -5px 0}
+.hero{min-height:160px;border-radius:18px}
+.hero section{width:100%;padding:18px}
+.hero h2{font-size:1.58em;max-width:80%;margin:10px 0 16px}
+.hero:after{background:linear-gradient(90deg,#112a45fa,#143456cd 44%,#173d5833 95%)}
+.hero .actions button{font-size:.8em;min-height:40px;padding-inline:12px}
+.hero .actions .icon{min-width:40px;width:40px}
+.hero .eyebrow{font-size:.64em}
+.cols,.cards{grid-template-columns:minmax(0,1fr);gap:13px}
+.cols{margin-top:13px}
+.stack{gap:13px}
+.card{border-radius:17px}
+.card .row{padding-block:12px}
+.card h2{font-size:1.12em}
+.taskline{gap:1px}
+.taskline .row{gap:10px}
+.taskline .icon{width:30px}
+.taskline .tile{width:34px;height:36px}
+.check{width:23px;height:23px}
+.chart{margin-top:12px}
+.chart .column{height:48px}
+.quick{gap:4px}
+.card .actions{margin-top:9px}
+.card .actions button{font-size:.86em}
+.headline .primary{font-size:.87em}
+.big .hero section{padding:15px}
+.big .hero h2{font-size:1.45em}
+main{padding-top:16px}
+.hero canvas{object-position:76% center}
+.pair:has(input[type=date]){grid-template-columns:1fr 1fr}
+.top #tools{gap:2px}
+.taskline .icon svg{width:16px}
+.big .hero .actions button{font-size:.74em}
+}
+
+@media(max-width:410px){.pair:has(input[type=date]),.big .pair{grid-template-columns:1fr}
+.hero .actions{gap:5px}
+.hero .actions button{padding-inline:10px}
+.big .headline h1{font-size:1.48em}
+.big .topline{gap:7px}
+.big .hero .actions button{padding-inline:8px}
+.big .headline .primary{font-size:.79em}
+.big .date{font-size:.75em}
+.big .quick{flex-direction:column;align-items:stretch}
+.big .hero .actions .icon{width:36px;min-width:36px}
+.big .datebtn{font-size:.82em}
+.big .datebtn small{font-size:.72em}
+}
+
