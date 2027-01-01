@@ -130,11 +130,35 @@ function review(){
   return heading("Revisión",weekStrip(),fmt(day))+`<div class="cols"><section class="card"><div class="flex"><h2>Diario</h2>${btn("close","Revisar día","link")}</div>${rows.length?rows.map(d=>{let r=record(d);return `<button class="row" data-do="log:${d}"><span class="fill"><b>${fmt(d,{weekday:"long",day:"numeric",month:"short"})}</b><small>${stats(d).n} acciones · ${r.closed?"Cierre guardado":"Sin cierre"}</small>${r.win?`<p>${esc(r.win)}</p>`:""}</span>${icon("ChevronRight")}</button>`}).join(""):`<p class="muted">Aún no hay registros esta semana.</p>`}${btn("history","Todo el historial","link")}</section><aside class="stack">${chart(true)}<section class="card"><h2>Balance semanal</h2><p class="muted">${esc(state.weeks[days[0]]?.next||"¿Qué ajustarás la próxima semana?")}</p>${btn("weekly","Revisar semana","secondary wide")}</section></aside></div>`
 }
 const menu=(a,s,t,sub="")=>btn(a,icon(s)+`<span class="fill">${t}<small>${sub}</small></span>`+icon("ChevronRight",17),"row")
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true
+let mobilePrompt=null
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();mobilePrompt=e;if(location.hash==="#ajustes"&&!dialog.open)render()})
+addEventListener("appinstalled",()=>{mobilePrompt=null;if(!dialog.open)render()})
+function mobileHelp(){
+  if(installed())return modal("Maestro en tu celular",'<p>Ya estás usando Maestro como aplicación. Actualízala cerrándola y abriéndola con internet.</p><p>Para llevar las metas de otro equipo, importa una copia desde Ajustes.</p>'+btn("import","Importar mis metas","primary wide"))
+  const android=/Android/i.test(navigator.userAgent||"")
+  const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent||"")
+  modal("Instalar Maestro",'<p>'+ (android?'En Chrome, abre el menú de los tres puntos (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio».':apple?'En Safari, toca Compartir y luego «Añadir a pantalla de inicio».':'Abre Maestro en Chrome desde tu celular. En el menú de los tres puntos, elige «Instalar aplicación» o «Añadir a pantalla de inicio».')+'</p><p>Al instalarla puedes acceder a tus metas desde el icono Maestro, incluso sin conexión después de abrirla una primera vez con internet.</p>'+btn("copy-address","Copiar enlace de Maestro","secondary wide"))
+}
+function mobileTransfer(){
+  modal("Llevar mi seguimiento al celular",'<p>Exporta una copia con tus metas, dirección, acciones y revisiones. En tu celular abre Maestro → Ajustes → Importar fichas o restaurar copia.</p><p class="hint">La copia contiene información personal. Compártela solo contigo. Importarla reemplazará el seguimiento del dispositivo de destino; podrás revisarla antes de confirmar. Los cambios posteriores no se sincronizan automáticamente.</p>'+btn("share-backup",icon("Upload")+" Compartir o guardar copia","primary wide")+btn("copy-address","Copiar enlace de Maestro","secondary wide solo"))
+}
+async function shareBackup(){
+  if(blocked)return toast("Revisa el almacenamiento antes de exportar.")
+  const name="Maestro-"+today()+".json",data=JSON.stringify(state,null,2)
+  try{
+    if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
+      const file=new File([data],name,{type:"application/json"})
+      if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Mi seguimiento Maestro"});return}
+    }
+  }catch(e){if(e.name==="AbortError")return}
+  download(name,data,"application/json");toast("Copia creada. Guárdala en un lugar privado.")
+}
 function settings(){
   const p=state.prefs
   const seg=(k,opts)=>`<div class="seg">${opts.map(([v,label])=>btn(`pref:${k}:${v}`,label,v===(k==="limit"&&p.showFive?5:p[k])?"on":"")).join("")}</div>`
   const toggle=(k,t,s="")=>`<button class="row" role="switch" aria-checked="${!!p[k]}" data-do="toggle:${k}"><span class="fill">${t}<small>${s}</small></span><span class="toggle"></span></button>`
-  return `<div class="setting">${heading("Ajustes")}<div class="stack"><section class="card"><h2>Apariencia</h2>${seg("mode",[["auto","Sistema"],["light","Claro"],["dark","Oscuro"]])}<small>Color de acento</small>${seg("color",[["forest","Bosque"],["blue","Azul"],["iris","Violeta"]])}${toggle("big","Texto grande")}${toggle("compact","Listas compactas")}</section><section class="card"><h2>Acciones visibles en Hoy</h2>${seg("limit",[[1,"Una"],[2,"Dos"],[3,"Tres"],[5,"Cinco"]])}${toggle("alerts","Recordatorio del día","Un aviso por hora programada con Maestro abierto · Bogotá")}${p.alerts?btn("test","Probar aviso","link"):""}${menu("calendar","CalendarPlus","Exportar al calendario","Archivo .ics con las acciones programadas")}</section><section class="card"><h2>Datos en este navegador</h2><p class="muted">Tus metas y revisiones están en este dispositivo. Guarda una copia antes de cambiar de navegador o borrar sus datos.</p>${menu("export","Download","Exportar mi seguimiento")}${menu("import","Upload","Importar fichas o restaurar copia")}${menu("previous","ArchiveRestore","Recuperar copia previa a la importación")}</section></div></div>`
+  return `<div class="setting">${heading("Ajustes")}<div class="stack"><section class="card"><h2>Apariencia</h2>${seg("mode",[["auto","Sistema"],["light","Claro"],["dark","Oscuro"]])}<small>Color de acento</small>${seg("color",[["forest","Bosque"],["blue","Azul"],["iris","Violeta"]])}${toggle("big","Texto grande")}${toggle("compact","Listas compactas")}</section><section class="card"><h2>Acciones visibles en Hoy</h2>${seg("limit",[[1,"Una"],[2,"Dos"],[3,"Tres"],[5,"Cinco"]])}${toggle("alerts","Recordatorio del día","Un aviso por hora programada con Maestro abierto · Bogotá")}${p.alerts?btn("test","Probar aviso","link"):""}${menu("calendar","CalendarPlus","Exportar al calendario","Archivo .ics con las acciones programadas")}</section><section class="card"><h2>Maestro en mi celular</h2>${menu("install","Smartphone",installed()?"App instalada":"Instalar o abrir la app",installed()?"Modo aplicación":"Android y iPhone")}${menu("transfer","Download","Llevar mi seguimiento al celular","Copia privada de tus datos")}</section><section class="card"><h2>Mis datos</h2><p class="muted">Tus metas y revisiones se guardan en este dispositivo. No hay sincronización automática. Guarda una copia antes de borrar datos o cambiar de equipo.</p>${menu("export","Download","Exportar mi seguimiento")}${menu("import","Upload","Importar fichas o restaurar copia")}${menu("previous","ArchiveRestore","Recuperar copia previa a la importación")}</section></div></div>`
 }
 function library(){
   return `<div class="setting">${heading("Biblioteca")}<div class="stack"><section class="card"><h2>Mis sistemas</h2>${[["anterior.html#sistemas","Todos los sistemas","LayoutGrid"],["maestro-original.html","Centro Maestro","Compass"],["biblia-original.html","Camino Bíblico","BookOpenText"],["caracter-original.html","Carácter y Cultura","Leaf"],["raiz-original.html","Raíz","Flower2"],["/carrera","Ingeniería","GraduationCap"],["neuro-original.html","Neurociencia","Sparkles"],["neuro2-original.html","Manual de neurociencia II","BookOpen"]].map(([url,t,i])=>`<a class="row" href="${url}">${icon(i)}<span class="fill">${t}</span>${icon("ArrowUpRight",18)}</a>`).join("")}</section><section class="card"><h2>Seguimiento anterior</h2>${[["hoy","Inicio anterior"],["agenda","Agenda y enfoque"],["progreso","Historial y progreso"],["datos","Respaldos anteriores"]].map(([a,b])=>`<a class="row" href="./anterior.html#${a}"><span class="fill">${b}</span>${icon("ArrowUpRight",18)}</a>`).join("")}<a class="row" href="/?clasico=1">Panel con cuenta ${icon("ArrowUpRight",18)}</a></section></div></div>`
@@ -309,6 +333,21 @@ document.addEventListener("click",async e=>{
     }
     case "test":await alertNow();break
     case "calendar":calendar();break
+    case "install":
+      if(!installed()&&mobilePrompt){
+        const prompt=mobilePrompt;mobilePrompt=null
+        try{await prompt.prompt();const result=await prompt.userChoice;if(result.outcome==="accepted"){dialog.close();render();toast("Instalación solicitada.");break}}
+        catch{}
+      }
+      mobileHelp();break
+    case "transfer":mobileTransfer();break
+    case "share-backup":await shareBackup();break
+    case "copy-address":{
+      const address=location.protocol==="file:"?"https://maestro-seguimientos.vercel.app/seguimientos/index.html":new URL("./index.html",location.href).href
+      try{await navigator.clipboard.writeText(address);toast("Enlace copiado. Envíalo a tu celular.")}
+      catch{modal("Enlace de Maestro",field("Copia este enlace","address",address,"url","readonly"))}
+      break
+    }
     case "export":if(blocked)return toast("Revisa el almacenamiento antes de exportar.");download("Maestro-"+today()+".json",JSON.stringify(state,null,2),"application/json");break
     case "import":
       modal("Importar fichas",btn("pick",icon("Upload")+"Elegir archivo TXT o JSON","secondary wide")+'<label>O pega aquí tus fichas<textarea name="plain" rows="6" required maxlength="100000" placeholder="MAESTRO | Ficha de meta"></textarea></label>',a=>previewFile(a.plain),"Revisar fichas")

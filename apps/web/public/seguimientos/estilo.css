@@ -173,3 +173,11 @@ main{padding-top:16px}
 .big .datebtn small{font-size:.72em}
 }
 
+
+/* Insets for installed mobile clients, including gesture navigation. */
+@media(max-width:760px){
+  header{padding-top:env(safe-area-inset-top)}
+  main{padding-bottom:calc(115px + env(safe-area-inset-bottom))}
+  #notice:not(:empty){bottom:calc(95px + env(safe-area-inset-bottom))}
+  .top,main{max-width:calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+}
