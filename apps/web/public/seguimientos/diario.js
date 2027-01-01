@@ -11,14 +11,14 @@ const directions=["Visión a tres años","Antivisión (lo que quiero dejar atrá
 const pages={hoy:["Hoy","CalendarDays"],metas:["Metas","Target"],revision:["Revisión","BookOpen"],ajustes:["Ajustes","Settings2"],biblioteca:["Biblioteca","LayoutGrid"]}
 const modes=["Días","Pasos","Cantidad"],symbols=["BookOpenText","House","Bike","ListChecks","Dumbbell","Target","Flower2","BriefcaseBusiness","GraduationCap","Wallet","Heart"]
 const fresh=()=>({format:"maestro-personal-1",goals:[],days:{},weeks:{},direction:[],prefs:{mode:"auto",color:"forest",big:false,compact:false,alerts:false,limit:3}})
-let state=fresh(),day=today(),last=today(),route,raw,blocked=false,timeout,edit,preview,archived=false
+let state=fresh(),day=today(),last=today(),route,raw,blocked=false,timeout,archived=false
 function check(g){
-  if(!g||!areas.includes(g.area)||!freq.includes(g.freq)||!valid(g.start)||!valid(g.end)||g.end<g.start||!modes.includes(g.mode)||!symbols.includes(g.symbol)||!Number.isFinite(g.target)||g.target<=0||!/^([01]\d|2[0-3]):[0-5]\d$/.test(g.time)||![g.title,g.action].every(s=>typeof s==="string"&&s.trim())||!Array.isArray(g.steps)||!g.steps.every(s=>typeof s==="string")||!Array.isArray(g.done)||!g.done.every(s=>g.steps.includes(s))||(g.mode==="Pasos"&&!g.steps.length)||!/^[a-f0-9-]{36}$/.test(g.id)||!Number.isFinite(g.value)||g.value<0)throw Error("Revisa los datos, las fechas y los pasos de cada meta.")
+  if(!g||typeof g.time!=="string"||!areas.includes(g.area)||!freq.includes(g.freq)||!valid(g.start)||!valid(g.end)||g.end<g.start||!modes.includes(g.mode)||!symbols.includes(g.symbol)||!Number.isFinite(g.target)||g.target<=0||!/^([01]\d|2[0-3]):[0-5]\d$/.test(g.time)||![g.title,g.action].every(s=>typeof s==="string"&&s.trim())||!Array.isArray(g.steps)||!g.steps.every(s=>typeof s==="string")||!Array.isArray(g.done)||!g.done.every(s=>g.steps.includes(s))||(g.mode==="Pasos"&&!g.steps.length)||!/^[a-f0-9-]{36}$/.test(g.id)||!Number.isFinite(g.value)||g.value<0)throw Error("Revisa los datos, las fechas y los pasos de cada meta.")
   return g
 }
 function verify(o){
   const map=x=>x&&typeof x==="object"&&!Array.isArray(x)
-  if(o?.format!=="maestro-personal-1"||!Array.isArray(o.goals)||!o.goals.every(check)||new Set(o.goals.map(g=>g.id)).size!==o.goals.length||!map(o.days)||!Object.entries(o.days).every(([d,r])=>valid(d)&&map(r)&&Array.isArray(r.checks)&&r.checks.every(v=>typeof v==="string")&&Array.isArray(r.extra)&&r.extra.every(a=>typeof a?.title==="string"&&/^[a-f0-9-]{36}$/.test(a.id)))||!map(o.weeks)||!Object.keys(o.weeks).every(valid)||!Array.isArray(o.direction)||!map(o.prefs)||![1,2,3].includes(o.prefs.limit)||!["forest","blue","iris"].includes(o.prefs.color)||!["auto","dark","light"].includes(o.prefs.mode))throw Error("Esta copia no tiene el formato de Maestro personal.")
+  if(o?.format!=="maestro-personal-1"||!Array.isArray(o.goals)||!o.goals.every(check)||new Set(o.goals.map(g=>g.id)).size!==o.goals.length||!map(o.days)||!Object.entries(o.days).every(([d,r])=>valid(d)&&map(r)&&Array.isArray(r.checks)&&r.checks.every(v=>typeof v==="string")&&Array.isArray(r.extra)&&r.extra.every(a=>typeof a?.title==="string"&&(!a.time||typeof a.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time))&&/^[a-f0-9-]{36}$/.test(a.id)))||!map(o.weeks)||!Object.keys(o.weeks).every(valid)||!Array.isArray(o.direction)||!map(o.prefs)||!["big","compact","alerts"].every(k=>typeof o.prefs[k]==="boolean")||![1,2,3].includes(o.prefs.limit)||!["forest","blue","iris"].includes(o.prefs.color)||!["auto","dark","light"].includes(o.prefs.mode))throw Error("Esta copia no tiene el formato de Maestro personal.")
   return o
 }
 try{raw=localStorage.getItem(key);if(raw!==null)state=verify(JSON.parse(raw))}catch{blocked=true}
@@ -171,10 +171,10 @@ function previewFile(text){
     const seen=new Set(state.goals.map(g=>g.title.toLowerCase().trim()))
     const list=full?v.goals:v.goals.filter(g=>{const k=g.title.toLowerCase().trim();if(seen.has(k))return false;seen.add(k);return true})
     modal(full?"Restaurar seguimiento":"Revisar fichas",`<p>${full?"Esta copia sustituirá el seguimiento actual. Se guardará una copia previa en Ajustes.":list.length+" metas nuevas · "+(v.goals.length-list.length)+" repetidas omitidas."}</p>`+list.map(g=>`<details class="solo"><summary>${esc(g.title)}</summary><p>${esc(g.action)} · ${esc(g.time)} · ${esc(g.freq)}</p><small>${fmt(g.start)} – ${fmt(g.end)} · ${esc(g.mode==="Pasos"?g.steps.length:g.target)} ${esc(g.mode)}</small><p>${esc(g.first)}</p><p>${esc(g.obstacle)} ${esc(g.plan)}</p><p>${g.steps.map(esc).join(" · ")}</p></details>`).join("")+(!full&&v.direction.some(Boolean)?`<label class="inline"><input name="include" type="checkbox" style="width:auto" ${state.direction.some(Boolean)?"":"checked"}>Incorporar mi dirección personal</label><details><summary>Revisar dirección</summary>${v.direction.map(a=>`<p>${esc(a)}</p>`).join("")}</details>`:""),data=>{
-      if(!full&&!list.length&&!data.include)return dialog.close()
+      if(!full&&!list.length&&!data.include){dialog.close();return toast("Las metas ya estaban guardadas.")}
       if(save(s=>{
         localStorage.setItem(key+".previous",JSON.stringify(state))
-        if(full)Object.assign(s,v,{prefs:{...v.prefs,alerts:false}})
+        if(full)Object.assign(s,{format:v.format,goals:v.goals,days:v.days,weeks:v.weeks,direction:v.direction,prefs:{...v.prefs,alerts:false}})
         else{if(data.include)s.direction=v.direction;s.goals.push(...list)}
       },full?"Copia restaurada":"Fichas guardadas")){archived=false;location.hash="hoy";render()}
     },full?"Restaurar copia":"Guardar fichas")
@@ -188,8 +188,9 @@ function calendar(){
   let out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Maestro//ES","CALSCALE:GREGORIAN"]
   const utc=t=>new Date(t).toISOString().replace(/[-:]/g,"").split(".")[0]+"Z"
   for(const g of state.goals){
-    if(g.archived||g.finished)continue
-    let d=g.start
+    if(g.archived||g.finished||g.end<today())continue
+    let d=g.start<today()?today():g.start
+    if(g.freq==="Una vez"&&d!==g.start)continue
     while(d<=g.end&&!due(g,d))d=shift(d,1)
     if(d>g.end)continue
     const dt=+new Date(d+"T"+g.time+":00-05:00")
@@ -211,7 +212,7 @@ async function alertNow(){
 }
 function closeDay(){
   if(day>today())return toast("Elige hoy o una fecha pasada.")
-  modal(fmt(day),noteFields(record(),false),v=>changeDay(r=>Object.assign(r,v,{closed:true}),"Cierre guardado"))
+  modal(fmt(day),`<small>${tasks(day).filter(g=>record().checks.includes(g.id)).map(g=>esc(g.label)).join(" · ")}</small>`+noteFields(record(),false),v=>changeDay(r=>Object.assign(r,v,{closed:true}),"Cierre guardado"))
 }
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-do]")
@@ -273,7 +274,10 @@ document.addEventListener("click",async e=>{
     case "test":await alertNow();break
     case "calendar":calendar();break
     case "export":download("Maestro-"+today()+".json",JSON.stringify(state,null,2),"application/json");break
-    case "import":$("#file").click();break
+    case "import":
+      modal("Importar fichas",btn("pick",icon("Upload")+"Elegir archivo TXT o JSON","secondary wide")+'<label>O pega aquí tus fichas<textarea name="plain" rows="6" required maxlength="100000" placeholder="MAESTRO | Ficha de meta"></textarea></label>',a=>previewFile(a.plain),"Revisar fichas")
+      break
+    case "pick":$("#file").click();break
     case "previous":{
       const old=localStorage.getItem(key+".previous")
       if(old)previewFile(old);else toast("No hay una copia anterior.")
